@@ -1,0 +1,4 @@
+import {NextResponse} from 'next/server';
+import {createAppointment,mongoConfigured} from '../../../lib/db';
+export const dynamic='force-dynamic';
+export async function POST(req){try{const b=await req.json();const required=['name','phone','service','doctor','date','time'];for(const f of required){if(!b[f]?.trim())return NextResponse.json({error:'Please complete: '+f},{status:400});}if(b.phone.replace(/\D/g,'').length<7)return NextResponse.json({error:'Please enter a valid phone number.'},{status:400});const saved=await createAppointment({name:b.name.trim(),phone:b.phone.trim(),email:(b.email||'').trim(),service:b.service,doctor:b.doctor,date:b.date,time:b.time,message:(b.message||'').slice(0,500)});return NextResponse.json({ok:true,appointment:saved,database:mongoConfigured?'mongodb':'demo-memory'},{status:201});}catch(e){return NextResponse.json({error:'Booking failed. Please try again.'},{status:500});}}
